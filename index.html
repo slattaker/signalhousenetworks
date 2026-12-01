@@ -27,11 +27,13 @@
 .sh-scene{display:block;width:min(94vw,960px);height:auto;max-height:76vh;overflow:visible}
 .sh-tower,.sh-monitor,.sh-insert{transform-box:fill-box;transform-origin:center}
 .sh-tower{animation:sh-tower-in .62s .13s both cubic-bezier(.20,.80,.28,1)}
-.sh-monitor{animation:sh-monitor-in .66s 1.14s both cubic-bezier(.20,.80,.28,1)}
-.sh-insert{animation:sh-insert-disk 1.32s both;filter:drop-shadow(0 0 9px #5ac5ff66)}
-.sh-power{animation:sh-boot-light .24s 1.29s both}
-.sh-screen-power{animation:sh-boot-light .28s 1.68s both}
-.sh-status{font:600 13px ui-monospace,monospace;letter-spacing:2px;fill:#9de3ff;animation:sh-boot-light .24s 1.72s both}
+.sh-monitor{animation:sh-monitor-in .72s 2.88s both cubic-bezier(.20,.80,.28,1)}
+.sh-insert{animation:sh-insert-disk 1.80s both;filter:drop-shadow(0 0 9px #5ac5ff66)}
+.sh-insert-slide{transform-box:fill-box;transform-origin:center;animation:sh-drive-slide .98s 1.80s both cubic-bezier(.44,.01,.44,1)}
+.sh-drive-guide{animation:sh-drive-guide 2.80s both}
+.sh-power{animation:sh-boot-light .24s 2.76s both}
+.sh-screen-power{animation:sh-boot-light .30s 3.42s both}
+.sh-status{font:600 13px ui-monospace,monospace;letter-spacing:2px;fill:#9de3ff;animation:sh-boot-light .26s 3.57s both}
 .sh-skip{position:absolute;z-index:5;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));min-height:44px;padding:0 16px;border:1px solid #7893ac;border-radius:10px;background:#0b1729;color:#f1f5f9;font:600 14px system-ui,sans-serif;cursor:pointer}
 .sh-skip:focus-visible{outline:2px solid #7dd3fc;outline-offset:4px}
 .sh-portal{display:none;position:absolute;z-index:2;box-shadow:0 0 0 210vmax #030610,inset 0 0 22px #7dd3fc5c;outline:2px solid #65bde8;pointer-events:none}
@@ -41,14 +43,19 @@
 @keyframes sh-tower-in{from{opacity:0;transform:translate(24px,28px) scale(.93)}to{opacity:1;transform:none}}
 @keyframes sh-monitor-in{from{opacity:0;transform:translate(-13px,34px) scale(.91)}to{opacity:1;transform:none}}
 @keyframes sh-insert-disk{
-  0%{opacity:0;transform:translate(-450px,-245px) rotate(-56deg) scale(.18)}
-  16%{opacity:1}
-  48%{opacity:1;transform:translate(-174px,-57px) rotate(-11deg) scale(1.04)}
-  62%{opacity:1;transform:translate(-138px,-36px) rotate(3deg) scale(.90)}
-  76%{opacity:1;transform:translate(-87px,-18px) rotate(0deg) scale(.68,.35)}
-  91%{opacity:1;transform:translate(-9px,-2px) scale(.49,.13)}
-  100%{opacity:0;transform:translate(0,0) scale(.43,.055)}
+  0%{opacity:0;transform:translate(-445px,-245px) rotate(-50deg) scale(.22);animation-timing-function:cubic-bezier(.15,.72,.28,1)}
+  12%{opacity:1}
+  54%,73%{opacity:1;transform:translate(-77px,25px) rotate(-8deg) scale(.99)}
+  99.9%{opacity:1;transform:translate(0,29px) rotate(0deg) scale(.93,.58)}
+  100%{opacity:0;transform:translate(0,29px) scale(.93,.58)}
 }
+@keyframes sh-drive-slide{
+  0%{opacity:1;transform:translateY(29px) scale(.93,.58)}
+  100%{opacity:1;transform:translateY(-32px) scale(.93,.58)}
+}
+@keyframes sh-drive-guide{0%,34%{opacity:0}51%,90%{opacity:1}100%{opacity:0}}
+@keyframes sh-drive-closeup{0%,68%{transform:translateX(-22%) scale(1.49)}92%,100%{transform:none}}
+@media(max-width:600px){.sh-scene{animation:sh-drive-closeup 3.7s both}}
 @keyframes sh-boot-light{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.sh-intro{display:none!important}.sh-intro *{animation:none!important}}
     </style>
@@ -61,7 +68,7 @@
           <linearGradient id="sh-bezel" x2="0" y2="1"><stop stop-color="#63748e"/><stop offset=".23" stop-color="#485771"/><stop offset="1" stop-color="#212d42"/></linearGradient>
           <radialGradient id="sh-crt"><stop stop-color="#164967"/><stop offset="1" stop-color="#061624"/></radialGradient>
           <radialGradient id="sh-floor"><stop stop-color="#4e9be3" stop-opacity=".28"/><stop offset="1" stop-color="#4e9be3" stop-opacity="0"/></radialGradient>
-          <pattern id="sh-lines" width="4" height="5" patternUnits="userSpaceOnUse"><path d="M0 4.5H4" stroke="#7dd3fc" stroke-opacity=".18"/></pattern>
+          <clipPath id="sh-drive-mouth"><rect x="609" y="246" width="96" height="88"/></clipPath><pattern id="sh-lines" width="4" height="5" patternUnits="userSpaceOnUse"><path d="M0 4.5H4" stroke="#7dd3fc" stroke-opacity=".18"/></pattern>
         </defs>
         <ellipse cx="428" cy="407" rx="391" ry="61" fill="url(#sh-floor)"/>
         <path d="M50 410H778M106 423H722M184 438H644" stroke="#557090" stroke-opacity=".25"/>
@@ -74,7 +81,7 @@
           <path d="M609 166h96m-96 14h96m-96 14h96" stroke="#182336" stroke-width="4" stroke-linecap="round"/>
           <rect x="601" y="228" width="114" height="33" rx="5" fill="#192435" stroke="#697b96"/>
           <path d="M608 246h95" stroke="#030610" stroke-width="9" stroke-linecap="round"/>
-          <path d="M609 250h93" stroke="#8ca2ba" stroke-opacity=".65"/>
+          <path d="M609 250h93" stroke="#8ca2ba" stroke-opacity=".65"/><path class="sh-drive-guide" d="M609 243h93" stroke="#a5eaff" stroke-width="2.5" stroke-linecap="round"/>
           <path d="M614 282h88m-88 9h88m-88 9h88m-88 9h88" stroke="#121d2d" stroke-width="4" stroke-linecap="round"/>
           <circle cx="617" cy="351" r="13" fill="#151f34" stroke="#899bb4"/>
           <path d="M617 345v6m-4-3a6 6 0 1 0 8 0" fill="none" stroke="#bec9d9" stroke-width="1.5" stroke-linecap="round"/>
@@ -100,6 +107,7 @@
           <circle cx="499" cy="337" r="3" fill="#6ad8ff" class="sh-screen-power"/>
         </g>
         <g transform="translate(657 245)"><g class="sh-insert"><image href="/signalhouse-floppy-favicon.svg" x="-49" y="-49" width="98" height="98"/></g></g>
+        <g clip-path="url(#sh-drive-mouth)"><g transform="translate(657 245)"><g class="sh-insert-slide"><image href="/signalhouse-floppy-favicon.svg" x="-49" y="-49" width="98" height="98"/></g></g></g>
       </svg>
       <div class="sh-portal" aria-hidden="true"></div>
       <button class="sh-skip" type="button">Skip intro</button>
@@ -110,7 +118,7 @@
   const page = document.getElementById('root');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let seen = false;
-  try { seen = sessionStorage.getItem('sh-retro-boot-v1') === '1'; } catch {}
+  try { seen = sessionStorage.getItem('sh-retro-boot-v2') === '1'; } catch {}
   if (!intro || !page || reduce.matches || seen || location.hash || document.hidden ||
       scrollY > 0 || typeof intro.animate !== 'function') return;
 
@@ -162,7 +170,7 @@
       // Scale the actual homepage inside the CRT; no screenshot or duplicate content.
       const scale = Math.max(from.width / w, from.height / h);
       const x = from.left - start.left - (w * scale - from.width) / 2, y = from.top - start.top;
-      const motion = {duration:850, easing:'cubic-bezier(.56,.04,.21,1)', fill:'both'};
+      const motion = {duration:1050, easing:'cubic-bezier(.56,.04,.21,1)', fill:'both'};
       effects.push(page.animate([
         {transformOrigin:'0 0',transform:'translate('+x+'px,'+y+'px) scale('+scale+')'},
         {transformOrigin:'0 0',transform:'none'}
@@ -176,7 +184,7 @@
     } catch { finish(); }
   }
 
-  try { sessionStorage.setItem('sh-retro-boot-v1', '1'); } catch {}
+  try { sessionStorage.setItem('sh-retro-boot-v2', '1'); } catch {}
   intro.hidden = false;
   page.inert = true;
   skip.addEventListener('click', finish, { once: true });
@@ -184,8 +192,8 @@
   document.addEventListener('visibilitychange', onVisibility);
   addEventListener('resize', finish, { once: true });
   reduce.addEventListener?.('change', finish, { once: true });
-  bootTimer = setTimeout(zoom, 1990);
-  hardStop = setTimeout(finish, 3300);
+  bootTimer = setTimeout(zoom, 3870);
+  hardStop = setTimeout(finish, 5500);
 })();
     </script>
   </body>
