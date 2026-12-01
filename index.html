@@ -23,58 +23,131 @@
     </div>
     <style>
 .sh-intro[hidden]{display:none}
-.sh-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 48% 58%,#13253a 0%,#090f22 42%,#030610 83%);color:#e0f2fe}
-.sh-scene{display:block;width:min(94vw,960px);height:auto;max-height:76vh;overflow:visible}
+.sh-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#6e624f 0%,#302b2a 54%,#151a22 100%);color:#e0f2fe}
+.sh-scene{display:block;width:min(96vw,1020px);height:auto;max-height:80vh;overflow:visible;transform-origin:52% 58%;animation:sh-office-camera 5.2s both}
 .sh-tower,.sh-monitor,.sh-insert{transform-box:fill-box;transform-origin:center}
-.sh-tower{animation:sh-tower-in .62s .13s both cubic-bezier(.20,.80,.28,1)}
-.sh-monitor{animation:sh-monitor-in .72s 2.88s both cubic-bezier(.20,.80,.28,1)}
-.sh-insert{animation:sh-insert-disk 2.78s both;filter:drop-shadow(0 0 9px #5ac5ff66)}
-.sh-drive-mask{animation:sh-drive-mask 2.78s steps(1,end) both}
-.sh-drive-guide{animation:sh-drive-guide 2.80s both}
-.sh-power{animation:sh-boot-light .24s 2.76s both}
-.sh-screen-power{animation:sh-boot-light .30s 3.42s both}
-.sh-status{animation:sh-boot-light .22s 3.57s both}.sh-status text{font:700 27px ui-monospace,monospace;letter-spacing:1px;fill:#69ff87;filter:drop-shadow(0 0 4px #39ff6880)}
+.sh-tower{animation:sh-tower-pov 5.2s both}
+.sh-monitor{animation:sh-monitor-in .58s 3.33s both cubic-bezier(.20,.80,.28,1)}
+.sh-insert{animation:sh-insert-disk 3.22s both;filter:drop-shadow(1px 4px 3px #251a16a0)}
+.sh-drive-mask{animation:sh-drive-mask 3.22s steps(1,end) both}
+.sh-drive-guide{animation:sh-drive-guide 3.24s both}
+.sh-power{animation:sh-boot-light .24s 3.20s both}
+.sh-screen-power{animation:sh-boot-light .30s 3.88s both}
+.sh-status{animation:sh-boot-light .22s 4.05s both}.sh-status text{font:700 27px ui-monospace,monospace;letter-spacing:1px;fill:#69ff87;filter:drop-shadow(0 0 4px #39ff6880)}
 .sh-skip{position:absolute;z-index:5;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));min-height:44px;padding:0 16px;border:1px solid #7893ac;border-radius:10px;background:#0b1729;color:#f1f5f9;font:600 14px system-ui,sans-serif;cursor:pointer}
 .sh-skip:focus-visible{outline:2px solid #7dd3fc;outline-offset:4px}
 .sh-portal{display:none;position:absolute;z-index:2;box-shadow:0 0 0 210vmax #030610,inset 0 0 22px #7dd3fc5c;outline:2px solid #65bde8;pointer-events:none}
-.sh-intro.sh-zoom{background:transparent}
-.sh-zoom .sh-scene{visibility:hidden}
+.sh-office-stage{position:absolute;inset:0;display:grid;place-items:center;background:inherit}
+.sh-intro.sh-preview,.sh-intro.sh-zoom{background:transparent}
+.sh-preview .sh-office-stage{background:radial-gradient(ellipse at 50% 45%,#6e624f 0%,#302b2a 54%,#151a22 100%);clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--sh-l) var(--sh-t),var(--sh-r) var(--sh-t),var(--sh-r) var(--sh-b),var(--sh-l) var(--sh-b),var(--sh-l) var(--sh-t),0 0)}
+.sh-zoom .sh-office-stage{visibility:hidden}
 .sh-zoom .sh-portal{display:block}
-@keyframes sh-tower-in{from{opacity:0;transform:translate(24px,28px) scale(.93)}to{opacity:1;transform:none}}
-@keyframes sh-monitor-in{from{opacity:0;transform:translate(-13px,34px) scale(.91)}to{opacity:1;transform:none}}
+@keyframes sh-office-camera{0%,11%{transform:none}42%,61%{transform:translateX(-5%) scale(1.18)}76%,100%{transform:none}}
+@keyframes sh-tower-pov{0%,59%{transform:none}75%,100%{transform:translateX(15px)}}
+.sh-wide{animation:sh-wide 3.64s both}
+@keyframes sh-wide{0%,87%{opacity:1}100%{opacity:0}}
+.sh-hand{animation:sh-hand 3.46s both}
+@keyframes sh-hand{
+  0%,32%{transform:translate(0,0)}
+  51%,59%{transform:translate(155px,-23px)}
+  64.75%,82%{transform:translate(214px,-36px)}
+  94%,100%{transform:translate(144px,24px);opacity:0}
+}
+.sh-arm{animation:sh-arm 3.46s both}
+@keyframes sh-arm{
+  0%,32%{d:path("M249 353 Q298 389 389 328 L397 310 Q324 342 283 312 Z")}
+  51%,59%{d:path("M249 353 Q366 391 544 305 L552 287 Q401 337 283 312 Z")}
+  64.75%,82%{d:path("M249 353 Q382 386 603 292 L611 274 Q401 327 283 312 Z")}
+  94%,100%{d:path("M249 353 Q366 391 533 352 L541 334 Q401 351 283 312 Z")}
+}
+.sh-pov-desk{animation:sh-boot-light .55s 3.33s both}
+@keyframes sh-monitor-in{from{opacity:0;transform:translate(14px,8px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes sh-insert-disk{
-  0%{opacity:0;transform:translate(-445px,-245px) rotate(-50deg) scale(.22);animation-timing-function:cubic-bezier(.15,.72,.28,1)}
-  8%{opacity:1}
-  35%,47.3%{opacity:1;transform:translate(-77px,25px) rotate(-8deg) scale(.99)}
+  0%,32%{opacity:1;transform:translate(-221px,48px) rotate(-8deg) scale(1.08)}
+  51%,59%{opacity:1;transform:translate(-66px,25px) rotate(-6deg) scale(1.07)}
   64.75%{opacity:1;transform:translate(0,29px) rotate(0deg) scale(.93,.58);animation-timing-function:cubic-bezier(.44,.01,.44,1)}
   99.9%{opacity:1;transform:translate(0,-32px) rotate(0deg) scale(.93,.58)}
   100%{opacity:0;transform:translate(0,-32px) rotate(0deg) scale(.93,.58)}
 }
 @keyframes sh-drive-mask{0%{transform:translateY(-600px)}64.75%,100%{transform:translateY(0)}}
 @keyframes sh-drive-guide{0%,34%{opacity:0}51%,90%{opacity:1}100%{opacity:0}}
-@keyframes sh-drive-closeup{0%,68%{transform:translateX(-22%) scale(1.49)}92%,100%{transform:none}}
-@media(max-width:600px){.sh-scene{animation:sh-drive-closeup 3.7s both}}
+@keyframes sh-office-mobile{0%,10%{transform:none}37%,61%{transform:translateX(-16%) scale(1.37)}76%,100%{transform:translateX(12%) scale(1.32)}}
+@media(max-width:600px){
+  .sh-scene{width:100vw;animation-name:sh-office-mobile}
+  .sh-status text{font-size:31px}
+}
 @keyframes sh-boot-light{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.sh-intro{display:none!important}.sh-intro *{animation:none!important}}
     </style>
-    <!-- SignalHouse retro boot intro: the CRT zoom reveals the real homepage. -->
+    <!-- SignalHouse office boot intro: an original vector scene reveals the real homepage. -->
     <div class="sh-intro" hidden>
-      <svg class="sh-scene" viewBox="0 0 830 480" aria-hidden="true" focusable="false">
+      <div class="sh-office-stage">
+       <svg class="sh-scene" viewBox="0 0 830 480" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id="sh-case" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#707d92"/><stop offset=".44" stop-color="#354158"/><stop offset="1" stop-color="#151e31"/></linearGradient>
           <linearGradient id="sh-side" x2="1" y2="1"><stop stop-color="#253147"/><stop offset="1" stop-color="#0f1729"/></linearGradient>
           <linearGradient id="sh-bezel" x2="0" y2="1"><stop stop-color="#63748e"/><stop offset=".23" stop-color="#485771"/><stop offset="1" stop-color="#212d42"/></linearGradient>
           <radialGradient id="sh-crt"><stop stop-color="#16332b"/><stop offset="1" stop-color="#061710"/></radialGradient>
-          <radialGradient id="sh-floor"><stop stop-color="#4e9be3" stop-opacity=".28"/><stop offset="1" stop-color="#4e9be3" stop-opacity="0"/></radialGradient>
+          <linearGradient id="sh-wall" x2="0" y2="1"><stop stop-color="#a59678"/><stop offset="1" stop-color="#746a54"/></linearGradient>
+          <linearGradient id="sh-wood" x2="0" y2="1"><stop stop-color="#9c6b45"/><stop offset="1" stop-color="#61432f"/></linearGradient>
+          <linearGradient id="sh-pc" x2="1" y2="1"><stop stop-color="#e0d2a8"/><stop offset="1" stop-color="#9f9077"/></linearGradient>
+          <linearGradient id="sh-shirt" x2="0" y2="1"><stop stop-color="#c3d4d0"/><stop offset="1" stop-color="#6e989d"/></linearGradient>
+          <pattern id="sh-blinds" width="8" height="10" patternUnits="userSpaceOnUse"><path d="M0 2H8M0 8H8" stroke="#a29273" stroke-width="1"/></pattern>
           <clipPath id="sh-drive-mouth" clipPathUnits="userSpaceOnUse"><rect class="sh-drive-mask" x="0" y="246" width="830" height="1000"/></clipPath><pattern id="sh-lines" width="4" height="5" patternUnits="userSpaceOnUse"><path d="M0 4.5H4" stroke="#7dd3fc" stroke-opacity=".18"/></pattern>
         </defs>
-        <ellipse cx="428" cy="407" rx="391" ry="61" fill="url(#sh-floor)"/>
-        <path d="M50 410H778M106 423H722M184 438H644" stroke="#557090" stroke-opacity=".25"/>
+        <g class="sh-office" stroke="#47392e" stroke-width="2.5" stroke-linejoin="round">
+          <rect x="3" y="7" width="824" height="466" rx="22" fill="url(#sh-wall)"/>
+          <path d="M4 349H826M4 355H826" stroke="#605544"/>
+          <path d="M97 8V349M387 8V349M780 8V349" opacity=".13"/>
+          <rect x="411" y="25" width="286" height="161" rx="3" fill="#746149"/>
+          <rect x="423" y="33" width="261" height="143" fill="#c8b895"/>
+          <rect x="423" y="33" width="261" height="143" fill="url(#sh-blinds)" stroke="none"/>
+          <path d="M541 34v140M662 35v111m-3 0h6" stroke="#847357"/>
+          <g transform="translate(328 50) rotate(3)"><rect width="54" height="70" rx="2" fill="#e4dfcb"/><path d="M0 15H54" stroke="#a4503f" stroke-width="13"/><path d="M9 35h36m-36 10h36m-36 10h36M19 31v29m13-29v29" stroke="#a49a84" stroke-width="1"/></g>
+          <path d="M30 213h112v186H30z" fill="#78847a"/><path d="M40 227h93v47H40zm0 56h93v47H40zm0 56h93v47H40z" fill="#a4a799"/><path d="M71 245h32m-32 56h32m-32 56h32" stroke="#53605a" stroke-width="4"/>
+          <path d="M49 366h705l60 49H70z" fill="url(#sh-wood)"/><path d="M70 415h744v40H70z" fill="#52372b"/>
+          <path d="M77 424h729m-720 17h710" stroke="#a6754f" opacity=".56"/>
+          <path d="M82 456h62v17H82zm634 0h73v17h-73z" fill="#423128"/>
+          <path d="M102 382h70l15 19h-72z" fill="#d6c5a2"/><path d="M125 385h35m-29 6h33" stroke="#a0937a" stroke-width="1.5"/>
+          <path d="M755 380h27m-15 0v-49l-25-34" stroke="#464939" stroke-width="5" stroke-linecap="round"/>
+          <path d="M725 302q4-29 25-32l18 22z" fill="#78836a"/>
+          <path d="M725 302l43-10" stroke="#dbca91" stroke-width="3"/>
+        </g>
+        <g class="sh-wide" stroke="#4a352b" stroke-width="2.8" stroke-linejoin="round">
+          <!-- Back of the CRT in the opening shot; the cut flips to its face. -->
+          <path d="M483 294h51l7 74h-62z" fill="#a0957b"/>
+          <path d="M463 366h88l16 13H447z" fill="#c1b18d"/>
+          <path d="M442 144h104l25 27v115l-22 26H438l-24-22V171z" fill="url(#sh-pc)"/>
+          <path d="M437 182h105m-105 10h105m-105 10h105" stroke="#9b8b71"/>
+          <path d="M541 304q20 57 62 66" fill="none" stroke="#594d40" stroke-width="3"/>
+          <!-- Seated technician: armchair, rumpled shirt, tie, glasses and comb-over. -->
+          <path d="M119 416q-17-34-20-88l1-34q2-27 28-27h106q21 0 26 25l15 120z" fill="#544e51"/>
+          <path d="M150 421q-13-67 6-113 13-30 66-44l48 2q49 19 58 66l19 84z" fill="url(#sh-shirt)"/>
+          <path d="M152 392q-9-57 30-92m129 89-18-32m-101 53q26-13 52-8" fill="none" stroke="#5d7c81"/>
+          <path d="M219 275l8-34 55-2 2 45-38 16z" fill="#e5a67e"/>
+          <path d="M212 273l24 18 14-10 14 12 28-16-17 45-25-21-22 18z" fill="#d6e0d8"/>
+          <path d="M241 302l15-5 10 12-4 78-11 13-9-16 3-64z" fill="#895342"/>
+          <path d="M212 249q-19-12-19-42l-4-30q0-37 30-54 24-13 48-1 30 15 39 45l5 21 15 17q4 10-14 13l-5 18q-8 33-41 36-35 4-54-23z" fill="#edb992"/>
+          <path d="M203 205q-13-3-13-28-1-36 24-52 13-8 28-7-21 8-29 27-8 19-6 45z" fill="#735748"/>
+          <path d="M206 152q14-33 50-29 18 1 30 12-29-7-50 12m-26 7q17-22 58-24" fill="none" stroke="#735748" stroke-linecap="round"/>
+          <path d="M212 205q-17-10-18 8 2 15 18 16" fill="#e9ad83"/>
+          <path d="M244 188h26l6 24h-24l-8-8zM281 188h29l-2 20-24 3zM273 193h10m-71-1h33" fill="#e3ded0" fill-opacity=".34" stroke="#58473f" stroke-width="2.5"/>
+          <circle cx="297" cy="199" r="3" fill="#47392e" stroke="none"/><path d="M306 237q-14 5-29 0" fill="none" stroke-linecap="round"/>
+          <path class="sh-arm" d="M249 353 Q298 389 389 328 L397 310 Q324 342 283 312 Z" fill="url(#sh-shirt)"/>
+          <g class="sh-hand"><path d="M377 314l19-12 16-28q5-5 8 2l-4 16 21 3q8 3 2 9l-17 15-17 6-19 13z" fill="#edb992"/><path d="M419 297l16 1m-18 7 11 2" fill="none" stroke="#9e614f" stroke-width="1.6" stroke-linecap="round"/></g>
+        </g>
+        <g class="sh-pov-desk" stroke="#4a352b" stroke-width="2" stroke-linejoin="round">
+          <path d="M213 396h276l34 36H184z" fill="#c5b695"/>
+          <path d="M184 432h339v8H184z" fill="#93856e"/>
+          <path d="M231 405h246m-255 7h262m-271 8h201m19 0h59" stroke="#6f6251" stroke-width="3" stroke-dasharray="8 4"/>
+          <path d="M556 419q0-15 15-15 16 0 17 15v10q0 9-16 9-16 0-16-9z" fill="#c5b695"/><path d="M571 405v12m1-13q-3-24-41-22" fill="none"/>
+          <path d="M112 413h46v24h-46z" fill="#ded09e"/><path d="M117 421h31m-28 6h26" stroke="#806e56" stroke-width="1"/>
+        </g>
         <g class="sh-tower">
           <path d="M589 125l34-31h116l31 28v239l-31 28H589z" fill="url(#sh-side)" stroke="#8095b1" stroke-width="2"/>
           <path d="M589 125l34-31h116l-17 29z" fill="#73829a" stroke="#a1b4c8" stroke-width="2"/>
           <path d="M724 132l46-10v239l-46 28z" fill="url(#sh-side)" stroke="#516682"/>
-          <rect x="584" y="122" width="149" height="267" rx="13" fill="url(#sh-case)" stroke="#8b9eb7" stroke-width="2"/>
+          <rect x="584" y="122" width="149" height="267" rx="13" fill="url(#sh-pc)" stroke="#746752" stroke-width="2"/>
           <rect x="599" y="145" width="118" height="66" rx="6" fill="#253248" stroke="#6f809a"/>
           <path d="M609 166h96m-96 14h96m-96 14h96" stroke="#182336" stroke-width="4" stroke-linecap="round"/>
           <rect x="601" y="228" width="114" height="33" rx="5" fill="#192435" stroke="#697b96"/>
@@ -91,7 +164,7 @@
           <path d="M287 375h172l29 21H259z" fill="url(#sh-bezel)" stroke="#7186a3" stroke-width="2" stroke-linejoin="round"/>
           <path d="M134 83l28-26h370l35 30v229l-35 30H134z" fill="url(#sh-side)" stroke="#657e9c" stroke-width="2"/>
           <path d="M134 83l28-26h370l-22 26z" fill="#576780" stroke="#a1b4c8" stroke-width="2"/>
-          <rect x="120" y="79" width="423" height="276" rx="22" fill="url(#sh-bezel)" stroke="#879bb7" stroke-width="2.5"/>
+          <rect x="120" y="79" width="423" height="276" rx="22" fill="url(#sh-pc)" stroke="#75644d" stroke-width="2.5"/>
           <rect x="141" y="98" width="381" height="224" rx="14" fill="#0a1020" stroke="#141f33" stroke-width="5"/>
           <rect class="sh-glass" x="149" y="106" width="365" height="208" rx="10" fill="#050d18"/>
           <g class="sh-screen-power">
@@ -99,13 +172,14 @@
             <rect x="149" y="106" width="365" height="208" rx="10" fill="url(#sh-lines)"/>
             <path d="M316 177q15-13 30 0m-25 7q10-8 20 0m-15 7q5-4 10 0" fill="none" stroke="#b5ebff" stroke-width="2" stroke-linecap="round"/>
             <circle cx="331" cy="197" r="2" fill="#b5ebff"/>
-            <path d="M294 245h75m-75 0h52" stroke="#74c9fc" stroke-width="2" stroke-linecap="round"/>
+            <path d="M290 245h83" stroke="#69ff87" stroke-width="2" stroke-linecap="round"/>
           </g>
           <g class="sh-status"><text x="331.5" y="226" text-anchor="middle">ACCESS GRANTED</text></g>
           <circle cx="499" cy="337" r="3" fill="#6ad8ff" class="sh-screen-power"/>
         </g>
         <g clip-path="url(#sh-drive-mouth)"><g transform="translate(657 245)"><g class="sh-insert"><image href="/signalhouse-floppy-favicon.svg" x="-49" y="-49" width="98" height="98"/></g></g></g>
       </svg>
+      </div>
       <div class="sh-portal" aria-hidden="true"></div>
       <button class="sh-skip" type="button">Skip intro</button>
     </div>
@@ -115,7 +189,7 @@
   const page = document.getElementById('root');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let seen = false;
-  try { seen = sessionStorage.getItem('sh-retro-boot-v4') === '1'; } catch {}
+  try { seen = sessionStorage.getItem('sh-retro-office-v1') === '1'; } catch {}
   if (!intro || !page || reduce.matches || seen || location.hash || document.hidden ||
       scrollY > 0 || typeof intro.animate !== 'function') return;
 
@@ -123,20 +197,21 @@
   const glass = intro.querySelector('.sh-glass');
   const portal = intro.querySelector('.sh-portal');
   const effects = [];
-  let bootTimer, hardStop, finished = false;
+  let bootTimer, cutTimer, hardStop, finished = false;
 
   function finish() {
     if (finished) return;
     finished = true;
     const restoreFocus = document.activeElement === skip;
     clearTimeout(bootTimer);
+    clearTimeout(cutTimer);
     clearTimeout(hardStop);
     intro.hidden = true;
     page.inert = false;
     effects.forEach(effect => effect.cancel());
     document.removeEventListener('keydown', onKey, true);
     document.removeEventListener('visibilitychange', onVisibility);
-    removeEventListener('resize', finish);
+    removeEventListener('resize', onResize);
     reduce.removeEventListener?.('change', finish);
     if (restoreFocus) {
       const target = page.querySelector('main, h1') || page;
@@ -156,41 +231,59 @@
 
   function onVisibility() { if (document.hidden) finish(); }
 
+  // Mobile browser chrome and initial layout can resize before the CRT shot.
+  // Measure the live viewport at the cut; only interrupt an in-progress zoom.
+  let zoomSize;
+  function onResize() {
+    if (zoomSize && (Math.abs(document.documentElement.clientWidth - zoomSize[0]) > 24 ||
+        Math.abs(innerHeight - zoomSize[1]) > 110)) finish();
+  }
+
   function zoom() {
     if (finished) return;
     const from = glass.getBoundingClientRect();
     const start = page.getBoundingClientRect();
     const w = document.documentElement.clientWidth;
     const h = innerHeight;
+    zoomSize = [w, h];
     if (!from.width || !from.height || !start.width || !w || !h) return finish();
     try {
       // Scale the actual homepage inside the CRT; no screenshot or duplicate content.
       const scale = Math.max(from.width / w, from.height / h);
       const x = from.left - start.left - (w * scale - from.width) / 2, y = from.top - start.top;
-      const motion = {duration:1050, easing:'cubic-bezier(.56,.04,.21,1)', fill:'both'};
+      const small = 'translate('+x+'px,'+y+'px) scale('+scale+')';
+      const easing = 'cubic-bezier(.56,.04,.21,1)';
+      const motion = {duration:1450, easing:'linear', fill:'both'};
       effects.push(page.animate([
-        {transformOrigin:'0 0',transform:'translate('+x+'px,'+y+'px) scale('+scale+')'},
+        {offset:0,transformOrigin:'0 0',transform:small},
+        {offset:.29,transformOrigin:'0 0',transform:small,easing},
         {transformOrigin:'0 0',transform:'none'}
       ],motion));
       effects.push(portal.animate([
-        {left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px',borderRadius:'9px',outlineColor:'#65bde8'},
+        {offset:0,left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px',borderRadius:'9px',outlineColor:'#65bde8'},
+        {offset:.29,left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px',borderRadius:'9px',outlineColor:'#65bde8',easing},
         {left:'0px',top:'0px',width:w+'px',height:h+'px',borderRadius:'0px',outlineColor:'transparent'}
       ],motion));
-      intro.classList.add('sh-zoom');
+      intro.style.setProperty('--sh-l', from.left+'px');
+      intro.style.setProperty('--sh-t', from.top+'px');
+      intro.style.setProperty('--sh-r', from.right+'px');
+      intro.style.setProperty('--sh-b', from.bottom+'px');
+      intro.classList.add('sh-preview');
+      cutTimer = setTimeout(() => intro.classList.add('sh-zoom'), 410);
       effects[1].onfinish = finish;
     } catch { finish(); }
   }
 
-  try { sessionStorage.setItem('sh-retro-boot-v4', '1'); } catch {}
+  try { sessionStorage.setItem('sh-retro-office-v1', '1'); } catch {}
   intro.hidden = false;
   page.inert = true;
   skip.addEventListener('click', finish, { once: true });
   document.addEventListener('keydown', onKey, true);
   document.addEventListener('visibilitychange', onVisibility);
-  addEventListener('resize', finish, { once: true });
+  addEventListener('resize', onResize);
   reduce.addEventListener?.('change', finish, { once: true });
-  bootTimer = setTimeout(zoom, 4620);
-  hardStop = setTimeout(finish, 6250);
+  bootTimer = setTimeout(zoom, 5300);
+  hardStop = setTimeout(finish, 7100);
 })();
     </script>
   </body>
