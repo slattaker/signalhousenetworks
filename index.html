@@ -27,7 +27,10 @@
       .sh-film-stage{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 55% 45%,#543c2b,#241b17 76%)}
       .sh-film-video{display:block;width:min(100%,133.333vh,1200px);height:auto;aspect-ratio:4/3;object-fit:contain}
       .sh-film-skip{position:absolute;z-index:3;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));min-height:44px;padding:0 15px;border:2px solid #241b17;border-radius:3px;box-shadow:3px 3px 0 #241b17;background:#fff0ca;color:#271d16;font:700 14px system-ui,sans-serif;cursor:pointer}
-      .sh-film-skip:focus-visible{outline:3px solid #96dbff;outline-offset:4px}
+      .sh-film-skip:focus-visible,.sh-film-replay:focus-visible{outline:3px solid #96dbff;outline-offset:4px}
+      .sh-film-replay[hidden]{display:none}
+      .sh-film-replay{position:fixed;z-index:20;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));min-height:44px;padding:0 12px;border:1px solid #536782;border-radius:8px;background:#0f172a;color:#f1f5f9;font:600 13px system-ui,sans-serif;cursor:pointer}
+      @media(prefers-reduced-motion:reduce){.sh-film-replay{display:none!important}}
       .sh-film.is-reveal{background:transparent}
       .sh-film.is-reveal .sh-film-stage{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--left) var(--top),var(--right) var(--top),var(--right) var(--bottom),var(--left) var(--bottom),var(--left) var(--top),0 0)}
       .sh-film.is-zoom .sh-film-stage{visibility:hidden}
@@ -35,6 +38,7 @@
       .sh-film.is-zoom .sh-film-portal{display:block}
       @media(prefers-reduced-motion:reduce){.sh-film{display:none!important}}
     </style>
+    <button class="sh-film-replay" type="button" hidden>Play intro</button>
     <div class="sh-film" hidden>
       <div class="sh-film-stage" aria-hidden="true">
         <video class="sh-film-video" width="960" height="720" muted playsinline preload="none" disablepictureinpicture
@@ -48,14 +52,16 @@
       const intro = document.querySelector('.sh-film');
       const page = document.getElementById('root');
       const preference = matchMedia('(prefers-reduced-motion: reduce)');
-      const visit = 'sh-painted-office-pov-logo-v1';
-      if (!intro || !page || preference.matches || document.hidden || location.hash || scrollY || !Element.prototype.animate) return;
-      try { if (sessionStorage.getItem(visit)) return; } catch {}
+      const visit = 'sh-painted-office-pov-logo-v2';
+      const replay = document.querySelector('.sh-film-replay');
+      if (!intro || !page || !replay || !Element.prototype.animate) return;
       const video = intro.querySelector('video');
       const skip = intro.querySelector('button');
       const portal = intro.querySelector('.sh-film-portal');
       const effects = [];
-      let done = false, engage, ceiling, cut, zoomSize;
+      let done = true, engage, ceiling, cut, zoomSize, run = 0;
+      function remember() { try { sessionStorage.setItem(visit,'1'); } catch {} }
+      function seen() { try { return !!sessionStorage.getItem(visit); } catch { return false; } }
       function finish() {
         if (done) return;
         done = true;
@@ -66,25 +72,25 @@
         video.pause();
         intro.hidden = true;
         page.inert = false;
-        effects.forEach(a => a.cancel());
+        effects.splice(0).forEach(a => a.cancel());
+        intro.classList.remove('is-reveal','is-zoom');
+        zoomSize = null;
+        replay.hidden = preference.matches;
         document.removeEventListener('keydown', key, true);
         document.removeEventListener('visibilitychange', visibility);
-        document.removeEventListener('pointerdown', pendingInput, true);
         removeEventListener('resize', resize);
-        preference.removeEventListener?.('change', finish);
         if (refocus) {
           const main = page.querySelector('main, h1') || page;
           if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
           main.focus({ preventScroll: true });
         }
       }
-      function pendingInput() { if (intro.hidden) finish(); }
       function visibility() { if (document.hidden) finish(); }
       function resize() {
         if (zoomSize && (Math.abs(document.documentElement.clientWidth - zoomSize[0]) > 24 || Math.abs(innerHeight - zoomSize[1]) > 110)) finish();
       }
       function key(event) {
-        if (intro.hidden) return finish();
+        if (intro.hidden) return;
         if (event.key === 'Escape') { event.preventDefault(); finish(); }
         else if (event.key === 'Tab' && document.activeElement === skip && !event.shiftKey) finish();
       }
@@ -116,26 +122,52 @@
           effects[1].onfinish = finish;
         } catch { finish(); }
       }
-      // Do not block anyone from the site if autoplay or the video load fails.
-      video.muted = true;
-      video.addEventListener('error',finish,{once:true});
-      video.addEventListener('ended',reveal,{once:true});
-      skip.addEventListener('click',finish,{once:true});
-      document.addEventListener('keydown',key,true);
-      document.addEventListener('pointerdown',pendingInput,true);
-      document.addEventListener('visibilitychange',visibility);
-      addEventListener('resize',resize);
-      preference.addEventListener?.('change',finish);
-      video.src = video.dataset.src;
-      engage = setTimeout(finish,2000);
-      Promise.resolve(video.play()).then(() => {
-        if (done || scrollY || document.hidden || preference.matches) return finish();
-        clearTimeout(engage);
-        try { sessionStorage.setItem(visit,'1'); } catch {}
+      // Show the player before requesting playback. If the browser blocks autoplay,
+      // leave the homepage usable and offer a normal tap-to-play button.
+      function playIntro(manual) {
+        if (!done || preference.matches || document.hidden) return;
+        done = false;
+        const attempt = ++run;
+        replay.hidden = true;
         intro.hidden = false;
         page.inert = true;
-        ceiling = setTimeout(finish,7600);
-      }).catch(finish);
+        video.muted = video.defaultMuted = true;
+        if (!video.src || video.error) video.src = video.dataset.src;
+        try { video.currentTime = 0; } catch {}
+        document.addEventListener('keydown',key,true);
+        document.addEventListener('visibilitychange',visibility);
+        addEventListener('resize',resize);
+        engage = setTimeout(finish,manual ? 5000 : 3200);
+        try {
+          Promise.resolve(video.play()).then(() => {
+            if (done || attempt !== run) return;
+            if (document.hidden || preference.matches) return finish();
+            clearTimeout(engage);
+            remember();
+            ceiling = setTimeout(finish,10500);
+          }).catch(() => { if (attempt === run) finish(); });
+        } catch { finish(); }
+      }
+      video.addEventListener('error',finish);
+      video.addEventListener('ended',reveal);
+      skip.addEventListener('click',() => { remember(); finish(); });
+      replay.addEventListener('click',() => {
+        if (scrollY) window.scrollTo({top:0,behavior:'instant'});
+        playIntro(true);
+      });
+      preference.addEventListener?.('change',() => {
+        if (preference.matches) finish();
+        replay.hidden = preference.matches || !done;
+      });
+      function firstView() {
+        if (document.hidden) return;
+        document.removeEventListener('visibilitychange',firstView);
+        if (preference.matches) return;
+        if (location.hash || scrollY || seen()) { replay.hidden = false; return; }
+        playIntro(false);
+      }
+      if (document.hidden) document.addEventListener('visibilitychange',firstView);
+      else firstView();
     })();
     </script>
   </body>
