@@ -21,5 +21,93 @@
         </nav>
       </main>
     </div>
+    <style>
+.sh-intro[hidden]{display:none}
+.sh-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;isolation:isolate;background:transparent;color:#e0f2fe;pointer-events:none}
+.sh-transforming .sh-intro{pointer-events:auto;animation:sh-open 2.1s both}
+.sh-panel{position:absolute;inset-block:0;width:50.1%;background:radial-gradient(ellipse at var(--inner) 50%,#142b46,#06101f 64%,#020617);border:0 solid #315b7b}
+.sh-left{left:0;--inner:100%;border-right-width:1px;animation:sh-left 2.1s cubic-bezier(.65,0,.27,1) both}
+.sh-right{right:0;--inner:0%;border-left-width:1px;animation:sh-right 2.1s cubic-bezier(.65,0,.27,1) both}
+.sh-disk{position:relative;width:clamp(120px,23vw,202px);aspect-ratio:1;animation:sh-flight 850ms cubic-bezier(.16,.8,.22,1) both;perspective:700px}
+.sh-part{position:absolute;inset:0;filter:drop-shadow(0 0 12px #48baf360);will-change:transform,opacity}
+.sh-part img{display:block;width:100%;height:100%}
+.sh-a{clip-path:polygon(0 0,50% 0,50% 48%,0 48%);transform-origin:50% 48%;--tx:-44vw;--ty:-36vh;--rx:42deg;--ry:-55deg}
+.sh-b{clip-path:polygon(50% 0,100% 0,100% 48%,50% 48%);transform-origin:50% 48%;--tx:44vw;--ty:-36vh;--rx:42deg;--ry:55deg}
+.sh-c{clip-path:polygon(0 48%,50% 48%,50% 100%,0 100%);transform-origin:50% 48%;--tx:-44vw;--ty:36vh;--rx:-42deg;--ry:-55deg}
+.sh-d{clip-path:polygon(50% 48%,100% 48%,100% 100%,50% 100%);transform-origin:50% 48%;--tx:44vw;--ty:36vh;--rx:-42deg;--ry:55deg}
+.sh-transforming .sh-part{animation:sh-unfold 2.1s cubic-bezier(.67,.02,.29,.99) both}
+.sh-skip{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));min-height:44px;padding:0 16px;border:1px solid #7893ac;border-radius:10px;background:#0b1729;color:#f1f5f9;font:600 14px system-ui,sans-serif;cursor:pointer}
+.sh-skip:focus-visible{outline:2px solid #7dd3fc;outline-offset:4px}
+@keyframes sh-flight{0%{opacity:0;transform:translate3d(-52vw,42vh,0) scale(.14) rotate(-52deg)}18%{opacity:1}76%{transform:translate3d(0,-2vh,0) scale(1.07) rotate(5deg)}100%{transform:translate3d(0,0,0) scale(1) rotate(0)}}
+@keyframes sh-unfold{0%,40%{transform:none;opacity:1}50%{transform:translate3d(calc(var(--tx) * .043),calc(var(--ty) * .047),0) rotateX(calc(var(--rx) * .35)) rotateY(calc(var(--ry) * .35));opacity:1}68%{opacity:1}96%,100%{transform:translate3d(var(--tx),var(--ty),0) rotateX(var(--rx)) rotateY(var(--ry)) scale(4);opacity:0}}
+@keyframes sh-left{0%,47%{transform:translateX(0)}100%{transform:translateX(-103%)}}
+@keyframes sh-right{0%,47%{transform:translateX(0)}100%{transform:translateX(103%)}}
+@keyframes sh-open{0%,84%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.sh-intro{display:none!important}}
+    </style>
+    <!-- SignalHouse homepage intro: the four disk pieces unfold as the real page is revealed. -->
+    <div class="sh-intro" hidden>
+      <div class="sh-panel sh-left" aria-hidden="true"></div>
+      <div class="sh-panel sh-right" aria-hidden="true"></div>
+      <div class="sh-disk" aria-hidden="true">
+        <span class="sh-part sh-a"><img src="/signalhouse-floppy-favicon.svg" alt="" width="202" height="202" fetchpriority="high"></span>
+        <span class="sh-part sh-b"><img src="/signalhouse-floppy-favicon.svg" alt="" width="202" height="202"></span>
+        <span class="sh-part sh-c"><img src="/signalhouse-floppy-favicon.svg" alt="" width="202" height="202"></span>
+        <span class="sh-part sh-d"><img src="/signalhouse-floppy-favicon.svg" alt="" width="202" height="202"></span>
+      </div>
+      <button class="sh-skip" type="button">Skip intro</button>
+    </div>
+    <script>
+(() => {
+  const root = document.documentElement;
+  const intro = document.querySelector('.sh-intro');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let seen = false;
+  try { seen = sessionStorage.getItem('sh-transform-v1') === '1'; } catch {}
+  if (!intro || reduce.matches || seen || location.hash || document.hidden) return;
+  const skip = intro.querySelector('button');
+  let timer, finished = false;
+  function finish() {
+    if (finished) return;
+    finished = true;
+    const restoreFocus = document.activeElement === skip;
+    clearTimeout(timer);
+    root.classList.remove('sh-transforming');
+    intro.hidden = true;
+    document.removeEventListener('keydown', onKey, true);
+    intro.removeEventListener('animationend', onEnd);
+    reduce.removeEventListener?.('change', finish);
+    if (restoreFocus) {
+      const target = document.querySelector('#root main, #root h1') || document.getElementById('root');
+      if (target && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target?.focus({ preventScroll: true });
+    }
+  }
+  function onKey(event) {
+    if (event.key === 'Escape' || event.key === 'Tab') {
+      if (event.key === 'Escape') event.preventDefault();
+      finish();
+    }
+  }
+  function onEnd(event) {
+    if (event.target === intro && event.animationName === 'sh-open') finish();
+  }
+  const logo = intro.querySelector('img');
+  function start() {
+    if (document.hidden || reduce.matches) return;
+    try { sessionStorage.setItem('sh-transform-v1', '1'); } catch {}
+    intro.hidden = false;
+    root.classList.add('sh-transforming');
+    skip.addEventListener('click', finish, { once: true });
+    document.addEventListener('keydown', onKey, true);
+    reduce.addEventListener?.('change', finish, { once: true });
+    intro.addEventListener('animationend', onEnd);
+    timer = setTimeout(finish, 2450);
+  }
+  // Never play a late or empty intro over a page the visitor has already started using.
+  if (logo.complete && logo.naturalWidth) start();
+  else logo.addEventListener('load', () => { if (performance.now() < 450) start(); }, { once: true });
+})();
+    </script>
   </body>
 </html>
