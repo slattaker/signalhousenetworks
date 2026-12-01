@@ -9,9 +9,10 @@
     <link rel="canonical" href="https://signalhousenetworks.com/" />
     <script type="module" crossorigin src="/assets/home-uwo9Vb3D.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/src-O19owpuD.css">
+    <link rel="stylesheet" href="/assets/signalhouse-intro-v3.css" />
   </head>
   <body>
-    <div id="root" style="min-height: 100vh">
+    <div id="root" data-signalhouse-intro-page style="min-height: 100vh">
       <main aria-label="SignalHouse Networks services" style="max-width: 48rem; margin: 0 auto; padding: 2rem; color: #fff; background: #020617; font-family: system-ui, sans-serif">
         <h1>SignalHouse Networks</h1>
         <p>Local Wi-Fi and networking help for Charlotte, Fort Mill, Rock Hill, and Indian Land.</p>
@@ -21,154 +22,6 @@
         </nav>
       </main>
     </div>
-    <style>
-      .sh-film[hidden]{display:none}
-      .sh-film{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#261d19;isolation:isolate}
-      .sh-film-stage{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 55% 45%,#543c2b,#241b17 76%)}
-      .sh-film-video{display:block;width:min(100%,133.333vh,1200px);height:auto;aspect-ratio:4/3;object-fit:contain}
-      .sh-film-skip{position:absolute;z-index:3;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));min-height:44px;padding:0 15px;border:2px solid #241b17;border-radius:3px;box-shadow:3px 3px 0 #241b17;background:#fff0ca;color:#271d16;font:700 14px system-ui,sans-serif;cursor:pointer}
-      .sh-film-skip:focus-visible,.sh-film-replay:focus-visible{outline:3px solid #96dbff;outline-offset:4px}
-      .sh-film-replay[hidden]{display:none}
-      .sh-film-replay{position:fixed;z-index:20;left:max(12px,env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));min-height:44px;padding:0 12px;border:1px solid #536782;border-radius:8px;background:#0f172a;color:#f1f5f9;font:600 13px system-ui,sans-serif;cursor:pointer}
-      @media(prefers-reduced-motion:reduce){.sh-film-replay{display:none!important}}
-      .sh-film.is-reveal{background:transparent}
-      .sh-film.is-reveal .sh-film-stage{clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--left) var(--top),var(--right) var(--top),var(--right) var(--bottom),var(--left) var(--bottom),var(--left) var(--top),0 0)}
-      .sh-film.is-zoom .sh-film-stage{visibility:hidden}
-      .sh-film-portal{display:none;position:absolute;z-index:1;box-shadow:0 0 0 200vmax #251b17,inset 0 0 20px #91e89a49;pointer-events:none}
-      .sh-film.is-zoom .sh-film-portal{display:block}
-      @media(prefers-reduced-motion:reduce){.sh-film{display:none!important}}
-    </style>
-    <button class="sh-film-replay" type="button" hidden>Play intro</button>
-    <div class="sh-film" hidden>
-      <div class="sh-film-stage" aria-hidden="true">
-        <video class="sh-film-video" width="960" height="720" muted playsinline preload="none" disablepictureinpicture
-          data-src="/assets/Signal-House-First-Person-Logo-Intro.mp4" poster="/assets/comic-office-pov-logo-poster.webp"></video>
-      </div>
-      <div class="sh-film-portal" aria-hidden="true"></div>
-      <button class="sh-film-skip" type="button">Skip intro</button>
-    </div>
-    <script>
-    (() => {
-      const intro = document.querySelector('.sh-film');
-      const page = document.getElementById('root');
-      const preference = matchMedia('(prefers-reduced-motion: reduce)');
-      const visit = 'sh-painted-office-pov-logo-v2';
-      const replay = document.querySelector('.sh-film-replay');
-      if (!intro || !page || !replay || !Element.prototype.animate) return;
-      const video = intro.querySelector('video');
-      const skip = intro.querySelector('button');
-      const portal = intro.querySelector('.sh-film-portal');
-      const effects = [];
-      let done = true, engage, ceiling, cut, zoomSize, run = 0;
-      function remember() { try { sessionStorage.setItem(visit,'1'); } catch {} }
-      function seen() { try { return !!sessionStorage.getItem(visit); } catch { return false; } }
-      function finish() {
-        if (done) return;
-        done = true;
-        const refocus = document.activeElement === skip;
-        clearTimeout(engage);
-        clearTimeout(ceiling);
-        clearTimeout(cut);
-        video.pause();
-        intro.hidden = true;
-        page.inert = false;
-        effects.splice(0).forEach(a => a.cancel());
-        intro.classList.remove('is-reveal','is-zoom');
-        zoomSize = null;
-        replay.hidden = preference.matches;
-        document.removeEventListener('keydown', key, true);
-        document.removeEventListener('visibilitychange', visibility);
-        removeEventListener('resize', resize);
-        if (refocus) {
-          const main = page.querySelector('main, h1') || page;
-          if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
-          main.focus({ preventScroll: true });
-        }
-      }
-      function visibility() { if (document.hidden) finish(); }
-      function resize() {
-        if (zoomSize && (Math.abs(document.documentElement.clientWidth - zoomSize[0]) > 24 || Math.abs(innerHeight - zoomSize[1]) > 110)) finish();
-      }
-      function key(event) {
-        if (intro.hidden) return;
-        if (event.key === 'Escape') { event.preventDefault(); finish(); }
-        else if (event.key === 'Tab' && document.activeElement === skip && !event.shiftKey) finish();
-      }
-      function reveal() {
-        if (done) return;
-        const frame = video.getBoundingClientRect();
-        const pageFrom = page.getBoundingClientRect();
-        const w = document.documentElement.clientWidth, h = innerHeight;
-        if (!(frame.width && frame.height && pageFrom.width && w && h)) return finish();
-        zoomSize = [w,h];
-        // Aperture for the final crop baked into the 960×720 film: art source x=35, y=140, width=900.
-        const x0 = frame.left + frame.width * (137-35)/900;
-        const x1 = frame.left + frame.width * (564-35)/900;
-        const y0 = frame.top + frame.height * (276-140)/675;
-        const y1 = frame.top + frame.height * (607-140)/675;
-        const aw = x1-x0, ah = y1-y0;
-        const scale = Math.max(aw/w,ah/h);
-        const x = x0 - pageFrom.left - (w*scale-aw)/2, y = y0 - pageFrom.top;
-        const small = 'translate('+x+'px,'+y+'px) scale('+scale+')';
-        const start = {left:x0+'px',top:y0+'px',width:aw+'px',height:ah+'px'};
-        const motion = {duration:1380,fill:'both',easing:'linear'};
-        const easing = 'cubic-bezier(.56,.04,.21,1)';
-        try {
-          effects.push(page.animate([{offset:0,transformOrigin:'0 0',transform:small},{offset:.27,transformOrigin:'0 0',transform:small,easing},{transformOrigin:'0 0',transform:'none'}],motion));
-          effects.push(portal.animate([{offset:0,...start},{offset:.27,...start,easing},{left:'0px',top:'0px',width:w+'px',height:h+'px'}],motion));
-          for (const [edge,value] of [['left',x0],['top',y0],['right',x1],['bottom',y1]]) intro.style.setProperty('--'+edge,value+'px');
-          intro.classList.add('is-reveal');
-          cut = setTimeout(() => intro.classList.add('is-zoom'),360);
-          effects[1].onfinish = finish;
-        } catch { finish(); }
-      }
-      // Show the player before requesting playback. If the browser blocks autoplay,
-      // leave the homepage usable and offer a normal tap-to-play button.
-      function playIntro(manual) {
-        if (!done || preference.matches || document.hidden) return;
-        done = false;
-        const attempt = ++run;
-        replay.hidden = true;
-        intro.hidden = false;
-        page.inert = true;
-        video.muted = video.defaultMuted = true;
-        if (!video.src || video.error) video.src = video.dataset.src;
-        try { video.currentTime = 0; } catch {}
-        document.addEventListener('keydown',key,true);
-        document.addEventListener('visibilitychange',visibility);
-        addEventListener('resize',resize);
-        engage = setTimeout(finish,manual ? 5000 : 3200);
-        try {
-          Promise.resolve(video.play()).then(() => {
-            if (done || attempt !== run) return;
-            if (document.hidden || preference.matches) return finish();
-            clearTimeout(engage);
-            remember();
-            ceiling = setTimeout(finish,10500);
-          }).catch(() => { if (attempt === run) finish(); });
-        } catch { finish(); }
-      }
-      video.addEventListener('error',finish);
-      video.addEventListener('ended',reveal);
-      skip.addEventListener('click',() => { remember(); finish(); });
-      replay.addEventListener('click',() => {
-        if (scrollY) window.scrollTo({top:0,behavior:'instant'});
-        playIntro(true);
-      });
-      preference.addEventListener?.('change',() => {
-        if (preference.matches) finish();
-        replay.hidden = preference.matches || !done;
-      });
-      function firstView() {
-        if (document.hidden) return;
-        document.removeEventListener('visibilitychange',firstView);
-        if (preference.matches) return;
-        if (location.hash || scrollY || seen()) { replay.hidden = false; return; }
-        playIntro(false);
-      }
-      if (document.hidden) document.addEventListener('visibilitychange',firstView);
-      else firstView();
-    })();
-    </script>
+    <script src="/assets/signalhouse-intro-v3.js"></script>
   </body>
 </html>
