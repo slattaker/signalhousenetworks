@@ -23,90 +23,169 @@
     </div>
     <style>
 .sh-intro[hidden]{display:none}
-.sh-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;isolation:isolate;background:transparent;color:#e0f2fe;pointer-events:none}
-.sh-transforming .sh-intro{pointer-events:auto;animation:sh-open 2.1s both}
-.sh-panel{position:absolute;inset-block:0;width:50.1%;background:radial-gradient(ellipse at var(--inner) 50%,#142b46,#06101f 64%,#020617);border:0 solid #315b7b}
-.sh-left{left:0;--inner:100%;border-right-width:1px;animation:sh-left 2.1s cubic-bezier(.65,0,.27,1) both}
-.sh-right{right:0;--inner:0%;border-left-width:1px;animation:sh-right 2.1s cubic-bezier(.65,0,.27,1) both}
-.sh-disk{position:relative;width:clamp(120px,23vw,202px);aspect-ratio:1;animation:sh-flight 850ms cubic-bezier(.16,.8,.22,1) both;perspective:700px}
-.sh-part{position:absolute;inset:0;filter:drop-shadow(0 0 12px #48baf360);will-change:transform,opacity}
-.sh-part img{display:block;width:100%;height:100%}
-.sh-a{clip-path:polygon(0 0,50% 0,50% 48%,0 48%);transform-origin:50% 48%;--tx:-44vw;--ty:-36vh;--rx:42deg;--ry:-55deg}
-.sh-b{clip-path:polygon(50% 0,100% 0,100% 48%,50% 48%);transform-origin:50% 48%;--tx:44vw;--ty:-36vh;--rx:42deg;--ry:55deg}
-.sh-c{clip-path:polygon(0 48%,50% 48%,50% 100%,0 100%);transform-origin:50% 48%;--tx:-44vw;--ty:36vh;--rx:-42deg;--ry:-55deg}
-.sh-d{clip-path:polygon(50% 48%,100% 48%,100% 100%,50% 100%);transform-origin:50% 48%;--tx:44vw;--ty:36vh;--rx:-42deg;--ry:55deg}
-.sh-transforming .sh-part{animation:sh-unfold 2.1s cubic-bezier(.67,.02,.29,.99) both}
-.sh-skip{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));min-height:44px;padding:0 16px;border:1px solid #7893ac;border-radius:10px;background:#0b1729;color:#f1f5f9;font:600 14px system-ui,sans-serif;cursor:pointer}
+.sh-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 48% 58%,#13253a 0%,#090f22 42%,#030610 83%);color:#e0f2fe}
+.sh-scene{display:block;width:min(94vw,960px);height:auto;max-height:76vh;overflow:visible}
+.sh-tower,.sh-monitor,.sh-insert{transform-box:fill-box;transform-origin:center}
+.sh-tower{animation:sh-tower-in .62s .13s both cubic-bezier(.20,.80,.28,1)}
+.sh-monitor{animation:sh-monitor-in .66s 1.14s both cubic-bezier(.20,.80,.28,1)}
+.sh-insert{animation:sh-insert-disk 1.32s both;filter:drop-shadow(0 0 9px #5ac5ff66)}
+.sh-power{animation:sh-boot-light .24s 1.29s both}
+.sh-screen-power{animation:sh-boot-light .28s 1.68s both}
+.sh-status{font:600 13px ui-monospace,monospace;letter-spacing:2px;fill:#9de3ff;animation:sh-boot-light .24s 1.72s both}
+.sh-skip{position:absolute;z-index:5;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));min-height:44px;padding:0 16px;border:1px solid #7893ac;border-radius:10px;background:#0b1729;color:#f1f5f9;font:600 14px system-ui,sans-serif;cursor:pointer}
 .sh-skip:focus-visible{outline:2px solid #7dd3fc;outline-offset:4px}
-@keyframes sh-flight{0%{opacity:0;transform:translate3d(-52vw,42vh,0) scale(.14) rotate(-52deg)}18%{opacity:1}76%{transform:translate3d(0,-2vh,0) scale(1.07) rotate(5deg)}100%{transform:translate3d(0,0,0) scale(1) rotate(0)}}
-@keyframes sh-unfold{0%,40%{transform:none;opacity:1}50%{transform:translate3d(calc(var(--tx) * .043),calc(var(--ty) * .047),0) rotateX(calc(var(--rx) * .35)) rotateY(calc(var(--ry) * .35));opacity:1}68%{opacity:1}96%,100%{transform:translate3d(var(--tx),var(--ty),0) rotateX(var(--rx)) rotateY(var(--ry)) scale(4);opacity:0}}
-@keyframes sh-left{0%,47%{transform:translateX(0)}100%{transform:translateX(-103%)}}
-@keyframes sh-right{0%,47%{transform:translateX(0)}100%{transform:translateX(103%)}}
-@keyframes sh-open{0%,84%{opacity:1}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.sh-intro{display:none!important}}
+.sh-portal{display:none;position:absolute;z-index:2;box-shadow:0 0 0 210vmax #030610,inset 0 0 22px #7dd3fc5c;outline:2px solid #65bde8;pointer-events:none}
+.sh-intro.sh-zoom{background:transparent}
+.sh-zoom .sh-scene{visibility:hidden}
+.sh-zoom .sh-portal{display:block}
+@keyframes sh-tower-in{from{opacity:0;transform:translate(24px,28px) scale(.93)}to{opacity:1;transform:none}}
+@keyframes sh-monitor-in{from{opacity:0;transform:translate(-13px,34px) scale(.91)}to{opacity:1;transform:none}}
+@keyframes sh-insert-disk{
+  0%{opacity:0;transform:translate(-450px,-245px) rotate(-56deg) scale(.18)}
+  16%{opacity:1}
+  48%{opacity:1;transform:translate(-174px,-57px) rotate(-11deg) scale(1.04)}
+  62%{opacity:1;transform:translate(-138px,-36px) rotate(3deg) scale(.90)}
+  76%{opacity:1;transform:translate(-87px,-18px) rotate(0deg) scale(.68,.35)}
+  91%{opacity:1;transform:translate(-9px,-2px) scale(.49,.13)}
+  100%{opacity:0;transform:translate(0,0) scale(.43,.055)}
+}
+@keyframes sh-boot-light{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.sh-intro{display:none!important}.sh-intro *{animation:none!important}}
     </style>
-    <!-- SignalHouse homepage intro: the four disk pieces unfold as the real page is revealed. -->
+    <!-- SignalHouse retro boot intro: the CRT zoom reveals the real homepage. -->
     <div class="sh-intro" hidden>
-      <div class="sh-panel sh-left" aria-hidden="true"></div>
-      <div class="sh-panel sh-right" aria-hidden="true"></div>
-      <div class="sh-disk" aria-hidden="true">
-        <span class="sh-part sh-a"><img src="/signalhouse-floppy-favicon.svg" alt="" width="202" height="202" fetchpriority="high"></span>
-        <span class="sh-part sh-b"><img src="/signalhouse-floppy-favicon.svg" alt="" width="202" height="202"></span>
-        <span class="sh-part sh-c"><img src="/signalhouse-floppy-favicon.svg" alt="" width="202" height="202"></span>
-        <span class="sh-part sh-d"><img src="/signalhouse-floppy-favicon.svg" alt="" width="202" height="202"></span>
-      </div>
+      <svg class="sh-scene" viewBox="0 0 830 480" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="sh-case" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#707d92"/><stop offset=".44" stop-color="#354158"/><stop offset="1" stop-color="#151e31"/></linearGradient>
+          <linearGradient id="sh-side" x2="1" y2="1"><stop stop-color="#253147"/><stop offset="1" stop-color="#0f1729"/></linearGradient>
+          <linearGradient id="sh-bezel" x2="0" y2="1"><stop stop-color="#63748e"/><stop offset=".23" stop-color="#485771"/><stop offset="1" stop-color="#212d42"/></linearGradient>
+          <radialGradient id="sh-crt"><stop stop-color="#164967"/><stop offset="1" stop-color="#061624"/></radialGradient>
+          <radialGradient id="sh-floor"><stop stop-color="#4e9be3" stop-opacity=".28"/><stop offset="1" stop-color="#4e9be3" stop-opacity="0"/></radialGradient>
+          <pattern id="sh-lines" width="4" height="5" patternUnits="userSpaceOnUse"><path d="M0 4.5H4" stroke="#7dd3fc" stroke-opacity=".18"/></pattern>
+        </defs>
+        <ellipse cx="428" cy="407" rx="391" ry="61" fill="url(#sh-floor)"/>
+        <path d="M50 410H778M106 423H722M184 438H644" stroke="#557090" stroke-opacity=".25"/>
+        <g class="sh-tower">
+          <path d="M589 125l34-31h116l31 28v239l-31 28H589z" fill="url(#sh-side)" stroke="#8095b1" stroke-width="2"/>
+          <path d="M589 125l34-31h116l-17 29z" fill="#73829a" stroke="#a1b4c8" stroke-width="2"/>
+          <path d="M724 132l46-10v239l-46 28z" fill="url(#sh-side)" stroke="#516682"/>
+          <rect x="584" y="122" width="149" height="267" rx="13" fill="url(#sh-case)" stroke="#8b9eb7" stroke-width="2"/>
+          <rect x="599" y="145" width="118" height="66" rx="6" fill="#253248" stroke="#6f809a"/>
+          <path d="M609 166h96m-96 14h96m-96 14h96" stroke="#182336" stroke-width="4" stroke-linecap="round"/>
+          <rect x="601" y="228" width="114" height="33" rx="5" fill="#192435" stroke="#697b96"/>
+          <path d="M608 246h95" stroke="#030610" stroke-width="9" stroke-linecap="round"/>
+          <path d="M609 250h93" stroke="#8ca2ba" stroke-opacity=".65"/>
+          <path d="M614 282h88m-88 9h88m-88 9h88m-88 9h88" stroke="#121d2d" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="617" cy="351" r="13" fill="#151f34" stroke="#899bb4"/>
+          <path d="M617 345v6m-4-3a6 6 0 1 0 8 0" fill="none" stroke="#bec9d9" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="697" cy="351" r="4" fill="#0b1424"/>
+          <g class="sh-power"><circle cx="697" cy="351" r="9" fill="#7dd3fc" opacity=".24"/><circle cx="697" cy="351" r="4" fill="#9ce8ff"/><path d="M610 246h91" stroke="#7dd3fc" stroke-width="1.5" opacity=".56"/></g>
+        </g>
+        <g class="sh-monitor">
+          <path d="M314 337h118l14 40-31 15h-79l-33-14z" fill="url(#sh-case)" stroke="#7186a3" stroke-width="2"/>
+          <path d="M287 375h172l29 21H259z" fill="url(#sh-bezel)" stroke="#7186a3" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M134 83l28-26h370l35 30v229l-35 30H134z" fill="url(#sh-side)" stroke="#657e9c" stroke-width="2"/>
+          <path d="M134 83l28-26h370l-22 26z" fill="#576780" stroke="#a1b4c8" stroke-width="2"/>
+          <rect x="120" y="79" width="423" height="276" rx="22" fill="url(#sh-bezel)" stroke="#879bb7" stroke-width="2.5"/>
+          <rect x="141" y="98" width="381" height="224" rx="14" fill="#0a1020" stroke="#141f33" stroke-width="5"/>
+          <rect class="sh-glass" x="149" y="106" width="365" height="208" rx="10" fill="#050d18"/>
+          <g class="sh-screen-power">
+            <rect x="149" y="106" width="365" height="208" rx="10" fill="url(#sh-crt)" stroke="#7dd3fc" stroke-opacity=".8"/>
+            <rect x="149" y="106" width="365" height="208" rx="10" fill="url(#sh-lines)"/>
+            <path d="M316 177q15-13 30 0m-25 7q10-8 20 0m-15 7q5-4 10 0" fill="none" stroke="#b5ebff" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="331" cy="197" r="2" fill="#b5ebff"/>
+            <path d="M294 245h75m-75 0h52" stroke="#74c9fc" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <text x="331" y="227" text-anchor="middle" class="sh-status">SIGNALHOUSE // ONLINE</text>
+          <circle cx="499" cy="337" r="3" fill="#6ad8ff" class="sh-screen-power"/>
+        </g>
+        <g transform="translate(657 245)"><g class="sh-insert"><image href="/signalhouse-floppy-favicon.svg" x="-49" y="-49" width="98" height="98"/></g></g>
+      </svg>
+      <div class="sh-portal" aria-hidden="true"></div>
       <button class="sh-skip" type="button">Skip intro</button>
     </div>
     <script>
 (() => {
-  const root = document.documentElement;
   const intro = document.querySelector('.sh-intro');
+  const page = document.getElementById('root');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let seen = false;
-  try { seen = sessionStorage.getItem('sh-transform-v1') === '1'; } catch {}
-  if (!intro || reduce.matches || seen || location.hash || document.hidden) return;
+  try { seen = sessionStorage.getItem('sh-retro-boot-v1') === '1'; } catch {}
+  if (!intro || !page || reduce.matches || seen || location.hash || document.hidden ||
+      scrollY > 0 || typeof intro.animate !== 'function') return;
+
   const skip = intro.querySelector('button');
-  let timer, finished = false;
+  const glass = intro.querySelector('.sh-glass');
+  const portal = intro.querySelector('.sh-portal');
+  const effects = [];
+  let bootTimer, hardStop, finished = false;
+
   function finish() {
     if (finished) return;
     finished = true;
     const restoreFocus = document.activeElement === skip;
-    clearTimeout(timer);
-    root.classList.remove('sh-transforming');
+    clearTimeout(bootTimer);
+    clearTimeout(hardStop);
     intro.hidden = true;
+    page.inert = false;
+    effects.forEach(effect => effect.cancel());
     document.removeEventListener('keydown', onKey, true);
-    intro.removeEventListener('animationend', onEnd);
+    document.removeEventListener('visibilitychange', onVisibility);
+    removeEventListener('resize', finish);
     reduce.removeEventListener?.('change', finish);
     if (restoreFocus) {
-      const target = document.querySelector('#root main, #root h1') || document.getElementById('root');
-      if (target && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-      target?.focus({ preventScroll: true });
+      const target = page.querySelector('main, h1') || page;
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
     }
   }
+
   function onKey(event) {
-    if (event.key === 'Escape' || event.key === 'Tab') {
-      if (event.key === 'Escape') event.preventDefault();
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      finish();
+    } else if (event.key === 'Tab' && document.activeElement === skip && !event.shiftKey) {
       finish();
     }
   }
-  function onEnd(event) {
-    if (event.target === intro && event.animationName === 'sh-open') finish();
+
+  function onVisibility() { if (document.hidden) finish(); }
+
+  function zoom() {
+    if (finished) return;
+    const from = glass.getBoundingClientRect();
+    const start = page.getBoundingClientRect();
+    const w = document.documentElement.clientWidth;
+    const h = innerHeight;
+    if (!from.width || !from.height || !start.width || !w || !h) return finish();
+    try {
+      // Scale the actual homepage inside the CRT; no screenshot or duplicate content.
+      const scale = Math.max(from.width / w, from.height / h);
+      const x = from.left - start.left - (w * scale - from.width) / 2, y = from.top - start.top;
+      const motion = {duration:850, easing:'cubic-bezier(.56,.04,.21,1)', fill:'both'};
+      effects.push(page.animate([
+        {transformOrigin:'0 0',transform:'translate('+x+'px,'+y+'px) scale('+scale+')'},
+        {transformOrigin:'0 0',transform:'none'}
+      ],motion));
+      effects.push(portal.animate([
+        {left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px',borderRadius:'9px',outlineColor:'#65bde8'},
+        {left:'0px',top:'0px',width:w+'px',height:h+'px',borderRadius:'0px',outlineColor:'transparent'}
+      ],motion));
+      intro.classList.add('sh-zoom');
+      effects[1].onfinish = finish;
+    } catch { finish(); }
   }
-  const logo = intro.querySelector('img');
-  function start() {
-    if (document.hidden || reduce.matches) return;
-    try { sessionStorage.setItem('sh-transform-v1', '1'); } catch {}
-    intro.hidden = false;
-    root.classList.add('sh-transforming');
-    skip.addEventListener('click', finish, { once: true });
-    document.addEventListener('keydown', onKey, true);
-    reduce.addEventListener?.('change', finish, { once: true });
-    intro.addEventListener('animationend', onEnd);
-    timer = setTimeout(finish, 2450);
-  }
-  // Never play a late or empty intro over a page the visitor has already started using.
-  if (logo.complete && logo.naturalWidth) start();
-  else logo.addEventListener('load', () => { if (performance.now() < 450) start(); }, { once: true });
+
+  try { sessionStorage.setItem('sh-retro-boot-v1', '1'); } catch {}
+  intro.hidden = false;
+  page.inert = true;
+  skip.addEventListener('click', finish, { once: true });
+  document.addEventListener('keydown', onKey, true);
+  document.addEventListener('visibilitychange', onVisibility);
+  addEventListener('resize', finish, { once: true });
+  reduce.addEventListener?.('change', finish, { once: true });
+  bootTimer = setTimeout(zoom, 1990);
+  hardStop = setTimeout(finish, 3300);
 })();
     </script>
   </body>
