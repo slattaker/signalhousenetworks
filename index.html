@@ -28,8 +28,8 @@
 .sh-tower,.sh-monitor,.sh-insert{transform-box:fill-box;transform-origin:center}
 .sh-tower{animation:sh-tower-in .62s .13s both cubic-bezier(.20,.80,.28,1)}
 .sh-monitor{animation:sh-monitor-in .72s 2.88s both cubic-bezier(.20,.80,.28,1)}
-.sh-insert{animation:sh-insert-disk 1.80s both;filter:drop-shadow(0 0 9px #5ac5ff66)}
-.sh-insert-slide{transform-box:fill-box;transform-origin:center;animation:sh-drive-slide .98s 1.80s both cubic-bezier(.44,.01,.44,1)}
+.sh-insert{animation:sh-insert-disk 2.78s both;filter:drop-shadow(0 0 9px #5ac5ff66)}
+.sh-drive-mask{animation:sh-drive-mask 2.78s steps(1,end) both}
 .sh-drive-guide{animation:sh-drive-guide 2.80s both}
 .sh-power{animation:sh-boot-light .24s 2.76s both}
 .sh-screen-power{animation:sh-boot-light .30s 3.42s both}
@@ -44,15 +44,13 @@
 @keyframes sh-monitor-in{from{opacity:0;transform:translate(-13px,34px) scale(.91)}to{opacity:1;transform:none}}
 @keyframes sh-insert-disk{
   0%{opacity:0;transform:translate(-445px,-245px) rotate(-50deg) scale(.22);animation-timing-function:cubic-bezier(.15,.72,.28,1)}
-  12%{opacity:1}
-  54%,73%{opacity:1;transform:translate(-77px,25px) rotate(-8deg) scale(.99)}
-  99.9%{opacity:1;transform:translate(0,29px) rotate(0deg) scale(.93,.58)}
-  100%{opacity:0;transform:translate(0,29px) scale(.93,.58)}
+  8%{opacity:1}
+  35%,47.3%{opacity:1;transform:translate(-77px,25px) rotate(-8deg) scale(.99)}
+  64.75%{opacity:1;transform:translate(0,29px) rotate(0deg) scale(.93,.58);animation-timing-function:cubic-bezier(.44,.01,.44,1)}
+  99.9%{opacity:1;transform:translate(0,-32px) rotate(0deg) scale(.93,.58)}
+  100%{opacity:0;transform:translate(0,-32px) rotate(0deg) scale(.93,.58)}
 }
-@keyframes sh-drive-slide{
-  0%{opacity:1;transform:translateY(29px) scale(.93,.58)}
-  100%{opacity:1;transform:translateY(-32px) scale(.93,.58)}
-}
+@keyframes sh-drive-mask{0%{transform:translateY(-600px)}64.75%,100%{transform:translateY(0)}}
 @keyframes sh-drive-guide{0%,34%{opacity:0}51%,90%{opacity:1}100%{opacity:0}}
 @keyframes sh-drive-closeup{0%,68%{transform:translateX(-22%) scale(1.49)}92%,100%{transform:none}}
 @media(max-width:600px){.sh-scene{animation:sh-drive-closeup 3.7s both}}
@@ -68,7 +66,7 @@
           <linearGradient id="sh-bezel" x2="0" y2="1"><stop stop-color="#63748e"/><stop offset=".23" stop-color="#485771"/><stop offset="1" stop-color="#212d42"/></linearGradient>
           <radialGradient id="sh-crt"><stop stop-color="#164967"/><stop offset="1" stop-color="#061624"/></radialGradient>
           <radialGradient id="sh-floor"><stop stop-color="#4e9be3" stop-opacity=".28"/><stop offset="1" stop-color="#4e9be3" stop-opacity="0"/></radialGradient>
-          <clipPath id="sh-drive-mouth"><rect x="609" y="246" width="96" height="88"/></clipPath><pattern id="sh-lines" width="4" height="5" patternUnits="userSpaceOnUse"><path d="M0 4.5H4" stroke="#7dd3fc" stroke-opacity=".18"/></pattern>
+          <clipPath id="sh-drive-mouth" clipPathUnits="userSpaceOnUse"><rect class="sh-drive-mask" x="0" y="246" width="830" height="1000"/></clipPath><pattern id="sh-lines" width="4" height="5" patternUnits="userSpaceOnUse"><path d="M0 4.5H4" stroke="#7dd3fc" stroke-opacity=".18"/></pattern>
         </defs>
         <ellipse cx="428" cy="407" rx="391" ry="61" fill="url(#sh-floor)"/>
         <path d="M50 410H778M106 423H722M184 438H644" stroke="#557090" stroke-opacity=".25"/>
@@ -106,8 +104,7 @@
           <text x="331" y="227" text-anchor="middle" class="sh-status">SIGNALHOUSE // ONLINE</text>
           <circle cx="499" cy="337" r="3" fill="#6ad8ff" class="sh-screen-power"/>
         </g>
-        <g transform="translate(657 245)"><g class="sh-insert"><image href="/signalhouse-floppy-favicon.svg" x="-49" y="-49" width="98" height="98"/></g></g>
-        <g clip-path="url(#sh-drive-mouth)"><g transform="translate(657 245)"><g class="sh-insert-slide"><image href="/signalhouse-floppy-favicon.svg" x="-49" y="-49" width="98" height="98"/></g></g></g>
+        <g clip-path="url(#sh-drive-mouth)"><g transform="translate(657 245)"><g class="sh-insert"><image href="/signalhouse-floppy-favicon.svg" x="-49" y="-49" width="98" height="98"/></g></g></g>
       </svg>
       <div class="sh-portal" aria-hidden="true"></div>
       <button class="sh-skip" type="button">Skip intro</button>
@@ -118,7 +115,7 @@
   const page = document.getElementById('root');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let seen = false;
-  try { seen = sessionStorage.getItem('sh-retro-boot-v2') === '1'; } catch {}
+  try { seen = sessionStorage.getItem('sh-retro-boot-v3') === '1'; } catch {}
   if (!intro || !page || reduce.matches || seen || location.hash || document.hidden ||
       scrollY > 0 || typeof intro.animate !== 'function') return;
 
@@ -184,7 +181,7 @@
     } catch { finish(); }
   }
 
-  try { sessionStorage.setItem('sh-retro-boot-v2', '1'); } catch {}
+  try { sessionStorage.setItem('sh-retro-boot-v3', '1'); } catch {}
   intro.hidden = false;
   page.inert = true;
   skip.addEventListener('click', finish, { once: true });
