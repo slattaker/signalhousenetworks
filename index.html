@@ -33,7 +33,7 @@
 .sh-drive-guide{animation:sh-drive-guide 2.80s both}
 .sh-power{animation:sh-boot-light .24s 2.76s both}
 .sh-screen-power{animation:sh-boot-light .30s 3.42s both}
-.sh-status{font:600 13px ui-monospace,monospace;letter-spacing:2px;fill:#9de3ff;animation:sh-boot-light .26s 3.57s both}
+.sh-status{animation:sh-boot-light .22s 3.57s both}.sh-status text{font:700 27px ui-monospace,monospace;letter-spacing:1px;fill:#69ff87;filter:drop-shadow(0 0 4px #39ff6880)}
 .sh-skip{position:absolute;z-index:5;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));min-height:44px;padding:0 16px;border:1px solid #7893ac;border-radius:10px;background:#0b1729;color:#f1f5f9;font:600 14px system-ui,sans-serif;cursor:pointer}
 .sh-skip:focus-visible{outline:2px solid #7dd3fc;outline-offset:4px}
 .sh-portal{display:none;position:absolute;z-index:2;box-shadow:0 0 0 210vmax #030610,inset 0 0 22px #7dd3fc5c;outline:2px solid #65bde8;pointer-events:none}
@@ -64,7 +64,7 @@
           <linearGradient id="sh-case" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#707d92"/><stop offset=".44" stop-color="#354158"/><stop offset="1" stop-color="#151e31"/></linearGradient>
           <linearGradient id="sh-side" x2="1" y2="1"><stop stop-color="#253147"/><stop offset="1" stop-color="#0f1729"/></linearGradient>
           <linearGradient id="sh-bezel" x2="0" y2="1"><stop stop-color="#63748e"/><stop offset=".23" stop-color="#485771"/><stop offset="1" stop-color="#212d42"/></linearGradient>
-          <radialGradient id="sh-crt"><stop stop-color="#164967"/><stop offset="1" stop-color="#061624"/></radialGradient>
+          <radialGradient id="sh-crt"><stop stop-color="#16332b"/><stop offset="1" stop-color="#061710"/></radialGradient>
           <radialGradient id="sh-floor"><stop stop-color="#4e9be3" stop-opacity=".28"/><stop offset="1" stop-color="#4e9be3" stop-opacity="0"/></radialGradient>
           <clipPath id="sh-drive-mouth" clipPathUnits="userSpaceOnUse"><rect class="sh-drive-mask" x="0" y="246" width="830" height="1000"/></clipPath><pattern id="sh-lines" width="4" height="5" patternUnits="userSpaceOnUse"><path d="M0 4.5H4" stroke="#7dd3fc" stroke-opacity=".18"/></pattern>
         </defs>
@@ -101,7 +101,7 @@
             <circle cx="331" cy="197" r="2" fill="#b5ebff"/>
             <path d="M294 245h75m-75 0h52" stroke="#74c9fc" stroke-width="2" stroke-linecap="round"/>
           </g>
-          <text x="331" y="227" text-anchor="middle" class="sh-status">SIGNALHOUSE // ONLINE</text>
+          <g class="sh-status"><text x="331.5" y="226" text-anchor="middle">ACCESS GRANTED</text></g>
           <circle cx="499" cy="337" r="3" fill="#6ad8ff" class="sh-screen-power"/>
         </g>
         <g clip-path="url(#sh-drive-mouth)"><g transform="translate(657 245)"><g class="sh-insert"><image href="/signalhouse-floppy-favicon.svg" x="-49" y="-49" width="98" height="98"/></g></g></g>
@@ -115,7 +115,7 @@
   const page = document.getElementById('root');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let seen = false;
-  try { seen = sessionStorage.getItem('sh-retro-boot-v3') === '1'; } catch {}
+  try { seen = sessionStorage.getItem('sh-retro-boot-v4') === '1'; } catch {}
   if (!intro || !page || reduce.matches || seen || location.hash || document.hidden ||
       scrollY > 0 || typeof intro.animate !== 'function') return;
 
@@ -181,7 +181,7 @@
     } catch { finish(); }
   }
 
-  try { sessionStorage.setItem('sh-retro-boot-v3', '1'); } catch {}
+  try { sessionStorage.setItem('sh-retro-boot-v4', '1'); } catch {}
   intro.hidden = false;
   page.inert = true;
   skip.addEventListener('click', finish, { once: true });
@@ -189,8 +189,8 @@
   document.addEventListener('visibilitychange', onVisibility);
   addEventListener('resize', finish, { once: true });
   reduce.addEventListener?.('change', finish, { once: true });
-  bootTimer = setTimeout(zoom, 3870);
-  hardStop = setTimeout(finish, 5500);
+  bootTimer = setTimeout(zoom, 4620);
+  hardStop = setTimeout(finish, 6250);
 })();
     </script>
   </body>
